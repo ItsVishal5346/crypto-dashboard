@@ -13,18 +13,19 @@ const Page = async ({ params }: NextPageProps) => {
     fetcher<CoinDetailsData>(`/coins/${id}`, {
       dex_pair_format: 'contract_address',
     }),
-    fetcher<OHLCData>(`/coins/${id}/ohlc`, {
+
+    // FIXED: removed invalid interval and precision
+    fetcher<OHLCData[]>(`/coins/${id}/ohlc`, {
       vs_currency: 'usd',
       days: 1,
-      interval: 'hourly',
-      precision: 'full',
     }),
   ]);
 
   const platform = coinData.asset_platform_id
     ? coinData.detail_platforms?.[coinData.asset_platform_id]
     : null;
-  const network = platform?.geckoterminal_url.split('/')[3] || null;
+
+  const network = platform?.geckoterminal_url?.split('/')[3] || null;
   const contractAddress = platform?.contract_address || null;
 
   const pool = await getPools(id, network, contractAddress);
@@ -45,13 +46,13 @@ const Page = async ({ params }: NextPageProps) => {
     {
       label: 'Website',
       value: '-',
-      link: coinData.links.homepage[0],
+      link: coinData.links.homepage?.[0],
       linkText: 'Homepage',
     },
     {
       label: 'Explorer',
       value: '-',
-      link: coinData.links.blockchain_site[0],
+      link: coinData.links.blockchain_site?.[0],
       linkText: 'Explorer',
     },
     {
@@ -65,7 +66,12 @@ const Page = async ({ params }: NextPageProps) => {
   return (
     <main id="coin-details-page">
       <section className="primary">
-        <LiveDataWrapper coinId={id} poolId={pool.id} coin={coinData} coinOHLCData={coinOHLCData}>
+        <LiveDataWrapper
+          coinId={id}
+          poolId={pool.id}
+          coin={coinData}
+          coinOHLCData={coinOHLCData}
+        >
           <h4>Exchange Listings</h4>
         </LiveDataWrapper>
       </section>
@@ -83,7 +89,7 @@ const Page = async ({ params }: NextPageProps) => {
           <ul className="details-grid">
             {coinDetails.map(({ label, value, link, linkText }, index) => (
               <li key={index}>
-                <p className={label}>{label}</p>
+                <p>{label}</p>
 
                 {link ? (
                   <div className="link">
@@ -103,4 +109,5 @@ const Page = async ({ params }: NextPageProps) => {
     </main>
   );
 };
+
 export default Page;
