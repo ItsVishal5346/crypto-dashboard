@@ -96,8 +96,8 @@ Allows users to convert cryptocurrency values into supported fiat currencies in 
 ## Clone Repository
 
 ```bash
-git clone https://github.com/your-username/cryptovision.git
-cd cryptovision
+git clone https://github.com/ItsVishal5346/crypto-dashboard.git
+cd crypto-dashboard
 ```
 
 ## Install Dependencies
@@ -112,7 +112,7 @@ Create a `.env.local` file in the root directory:
 
 ```env
 COINGECKO_BASE_URL=https://api.coingecko.com/api/v3
-COINGECKO_API_KEY=YOUR_API_KEY
+COINGECKO_API_KEY=YOUR_API_KEY  # Optional, if your CoinGecko plan requires authentication
 ```
 
 ## Run Development Server
@@ -131,7 +131,7 @@ http://localhost:3000
 
 # 🚀 Deployment
 
-The project is deployed using Vercel for fast and scalable hosting.
+The project can be deployed using Vercel or another Next.js-compatible hosting provider.
 
 ---
 
@@ -148,4 +148,4 @@ The project is deployed using Vercel for fast and scalable hosting.
 
 # 👨‍💻 Developer
 
-Developed by Vishal Kakade as part of a cryptocurrency analytics and visualization project using modern web technologies.
+Developed by Vishal Kakade as a cryptocurrency analytics and visualization project using modern web technologies.
