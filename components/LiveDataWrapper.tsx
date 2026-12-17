@@ -10,7 +10,7 @@ import CoinHeader from '@/components/CoinHeader';
 
 const LiveDataWrapper = ({ children, coinId, poolId, coin, coinOHLCData }: LiveDataProps) => {
   const [liveInterval, setLiveInterval] = useState<'1s' | '1m'>('1s');
-  const { trades, ohlcv, price } = useCoinGeckoWebSocket({ coinId, poolId, liveInterval });
+  const { trades, ohlcv, price, isConnected } = useCoinGeckoWebSocket({ coinId, poolId, liveInterval });
 
   const tradeColumns: DataTableColumn<Trade>[] = [
     {
@@ -62,11 +62,10 @@ const LiveDataWrapper = ({ children, coinId, poolId, coin, coinOHLCData }: LiveD
         <CandlestickChart
           coinId={coinId}
           data={coinOHLCData}
-          liveOhlcv={ohlcv}
-          mode="live"
           initialPeriod="daily"
-          liveInterval={liveInterval}
-          setLiveInterval={setLiveInterval}
+          {...(isConnected
+            ? { mode: 'live' as const, liveOhlcv: ohlcv, liveInterval, setLiveInterval }
+            : { mode: 'historical' as const })}
         >
           <h4>Trend Overview</h4>
         </CandlestickChart>
@@ -74,7 +73,10 @@ const LiveDataWrapper = ({ children, coinId, poolId, coin, coinOHLCData }: LiveD
 
       <Separator className="divider" />
 
-      {tradeColumns && (
+      {!isConnected && (
+        <p role="status">Showing a market snapshot. Live trades are disconnected.</p>
+      )}
+      {isConnected && (
         <div className="trades">
           <h4>Recent Trades</h4>
 

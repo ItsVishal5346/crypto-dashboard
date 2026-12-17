@@ -40,10 +40,9 @@ Copy [.env.example](.env.example) to `.env.local` in the repository root. Keep t
 | --- | --- |
 | `COINGECKO_BASE_URL` | Use `https://api.coingecko.com/api/v3` for the Demo API |
 | `COINGECKO_API_KEY` | Required server-side Demo key, sent as `x-cg-demo-api-key` |
-| `NEXT_PUBLIC_COINGECKO_WEBSOCKET_URL` | Browser-visible stream endpoint |
-| `NEXT_PUBLIC_COINGECKO_API_KEY` | Browser-visible parameter used by the current hook. Leave blank for private credentials. |
+| `NEXT_PUBLIC_MARKET_STREAM_RELAY` | Optional credential-free `wss://` endpoint for a CoinGecko-compatible relay |
 
-**Security limitation.** The hook builds a URL with a Pro key parameter in the browser. Never put a private key there. With the stream fields blank, the detail view may report connection errors and live updates will be unavailable. Protecting a paid feed requires a server-side relay.
+**Streaming is optional.** The detail view uses REST prices and historical candles until a relay connects. A disconnected stream hides live trade controls. An external relay must authenticate upstream and forward the subscription protocol. This repository does not host that relay. Keep secrets server-side and rotate any key previously bundled in a public client.
 
 ```sh
 npm run dev
@@ -67,4 +66,4 @@ Run the production server only after a successful build. Check page navigation, 
 
 ## Scope
 
-The market overview and historical views illustrate how server data feeds interactive charts. Search remains a placeholder. The next steps are a protected stream relay, explicit disconnected states and a verified public deployment.
+The market overview and historical views illustrate how server data feeds interactive charts. Search remains a placeholder. A future extension could host the upstream relay and add retry handling for interrupted streams.

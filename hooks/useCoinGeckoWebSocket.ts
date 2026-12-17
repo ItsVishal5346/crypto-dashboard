@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-const WS_BASE = `${process.env.NEXT_PUBLIC_COINGECKO_WEBSOCKET_URL}?x_cg_pro_api_key=${process.env.NEXT_PUBLIC_COINGECKO_API_KEY}`;
+// Only a credential-free relay URL belongs in the client bundle.
+const relay = process.env.NEXT_PUBLIC_MARKET_STREAM_RELAY;
 
 export const useCoinGeckoWebSocket = ({
   coinId,
@@ -19,7 +20,15 @@ export const useCoinGeckoWebSocket = ({
   const [isWsReady, setIsWsReady] = useState(false);
 
   useEffect(() => {
-    const ws = new WebSocket(WS_BASE);
+    if (!relay) return;
+    let ws: WebSocket;
+    try {
+      const url = new URL(relay);
+      if (url.protocol !== 'wss:' || url.search || url.hash || url.username || url.password) return;
+      ws = new WebSocket(url);
+    } catch {
+      return;
+    }
     wsRef.current = ws;
 
     const send = (payload: Record<string, unknown>) => ws.send(JSON.stringify(payload));
@@ -79,7 +88,7 @@ export const useCoinGeckoWebSocket = ({
 
     ws.onclose = () => setIsWsReady(false);
 
-    ws.onerror = (error) => {
+    ws.onerror = () => {
       setIsWsReady(false);
     };
 
@@ -145,9 +154,9 @@ export const useCoinGeckoWebSocket = ({
   }, [coinId, poolId, isWsReady, liveInterval]);
 
   return {
-    price,
-    trades,
-    ohlcv,
+    price: isWsReady ? price : null,
+    trades: isWsReady ? trades : [],
+    ohlcv: isWsReady ? ohlcv : null,
     isConnected: isWsReady,
   };
 };
