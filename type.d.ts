@@ -5,17 +5,26 @@ interface NextPageProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }
 
-interface CandlestickChartProps {
+type CandlestickChartProps = {
   data?: OHLCData[];
-  liveOhlcv?: OHLCData | null;
   coinId: string;
   height?: number;
   children?: React.ReactNode;
-  mode?: 'historical' | 'live';
   initialPeriod?: Period;
-  liveInterval: '1s' | '1m';
-  setLiveInterval: (interval: '1s' | '1m') => void;
-}
+} & (
+  | {
+      mode?: 'historical';
+      liveOhlcv?: never;
+      liveInterval?: never;
+      setLiveInterval?: never;
+    }
+  | {
+      mode: 'live';
+      liveOhlcv?: OHLCData | null;
+      liveInterval: '1s' | '1m';
+      setLiveInterval: (interval: '1s' | '1m') => void;
+    }
+);
 
 interface ConverterProps {
   symbol: string;
