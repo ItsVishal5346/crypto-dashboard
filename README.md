@@ -1,151 +1,70 @@
-# 🚀 CryptoVision — Real-Time Cryptocurrency Dashboard
+# CryptoVision · Cryptocurrency dashboard
 
-<div align="center">
+CryptoVision lets a reader move from a market overview to the price history of one asset. The dashboard brings together trending coins, categories, a paginated market table, candlestick charts and a currency converter. The package and some interface labels still use the name **CoinPulse**.
 
-![Next.js](https://img.shields.io/badge/Next.js-000000?style=for-the-badge\&logo=next.js\&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge\&logo=typescript\&logoColor=white)
-![TailwindCSS](https://img.shields.io/badge/TailwindCSS-06B6D4?style=for-the-badge\&logo=tailwindcss\&logoColor=white)
-![CoinGecko](https://img.shields.io/badge/CoinGecko-8DC647?style=for-the-badge\&logo=coingecko\&logoColor=white)
+## How market data reaches the screen
 
-### Real-Time Cryptocurrency Analytics & Visualization Platform
-
-</div>
-
----
-
-# 📌 Overview
-
-CryptoVision is a modern cryptocurrency analytics dashboard developed using Next.js, TypeScript, and Tailwind CSS. The application provides real-time cryptocurrency market insights through interactive visualizations, live market tracking, and dynamic financial data analysis.
-
-The dashboard integrates the CoinGecko API to fetch live cryptocurrency information including prices, market capitalization, trading volume, historical OHLC data, and trending assets. The platform is designed with a responsive and user-friendly interface to help users monitor market activity efficiently.
-
----
-
-# ✨ Features
-
-* 📈 Real-time cryptocurrency price tracking
-* 📊 Interactive candlestick and market charts
-* 🔍 Search and filter cryptocurrencies
-* 💱 Crypto-to-fiat currency converter
-* 📉 Historical OHLC market visualization
-* ⚡ Dynamic API-based data rendering
-* 📱 Fully responsive dashboard UI
-* 🚀 Fast and optimized performance using Next.js
-
----
-
-# 🛠️ Tech Stack
-
-| Technology         | Purpose                        |
-| ------------------ | ------------------------------ |
-| Next.js            | Frontend framework             |
-| TypeScript         | Type-safe development          |
-| Tailwind CSS       | UI styling                     |
-| CoinGecko API      | Real-time crypto market data   |
-| TradingView Charts | Financial chart visualization  |
-| React              | Component-based UI development |
-| Vercel             | Deployment and hosting         |
-
----
-
-# 🏗️ System Architecture
-
-```text
-User
-   ↓
-Frontend Dashboard (Next.js)
-   ↓
-API Integration Layer
-   ↓
-CoinGecko API
-   ↓
-Data Processing
-   ↓
-Interactive Visualization Components
+```mermaid
+flowchart TD
+  A[Next.js App Router] --> B[Server components]
+  B --> C[CoinGecko REST fetcher]
+  C --> D[Market tables and historical candles]
+  D --> E[Interactive coin view]
+  F[Browser WebSocket hook] -.-> E
 ```
 
----
+| Area | Responsibility |
+| --- | --- |
+| [Home](app/page.tsx) | React Suspense boundaries for the overview, trends and categories |
+| [Markets](app/coins/page.tsx) | Server-rendered pages of ten coins ordered by market cap |
+| [Coin routes](app/coins) | Asset detail pages with historical prices and conversion |
+| [REST client](lib/coingecko.actions.ts) | Query encoding, Demo key header, revalidation and pool lookup |
+| [WebSocket hook](hooks/useCoinGeckoWebSocket.ts) | Client subscriptions for price, trades and pool candles |
+| [Chart](components/CandlestickChart.tsx) | Interactive OHLC display using Lightweight Charts |
 
-# 📊 Core Functionalities
+The project uses Next.js 16, React 19 and TypeScript. Tailwind CSS and Radix UI support layout and controls. REST responses use a default 60-second revalidation interval. A live stream depends on separate WebSocket access.
 
-## 🔹 Dashboard Home
+## Local setup
 
-Displays trending cryptocurrencies, market statistics, and global crypto market information.
+Use a current Node.js 22 LTS installation with npm and a CoinGecko Demo API key.
 
-## 🔹 Coin Details Page
-
-Provides detailed information about selected cryptocurrencies including:
-
-* Current price
-* Market capitalization
-* Trading volume
-* Historical data
-
-## 🔹 Candlestick Charts
-
-Interactive charts are implemented for visualizing price movement using OHLC data.
-
-## 🔹 Currency Converter
-
-Allows users to convert cryptocurrency values into supported fiat currencies in real time.
-
----
-
-# ⚙️ Installation & Setup
-
-## Clone Repository
-
-```bash
+```sh
 git clone https://github.com/ItsVishal5346/crypto-dashboard.git
 cd crypto-dashboard
+npm ci
 ```
 
-## Install Dependencies
+Copy [.env.example](.env.example) to `.env.local` in the repository root. Keep this file private. Restart the development server after changing it.
 
-```bash
-npm install
-```
+| Variable | Configuration |
+| --- | --- |
+| `COINGECKO_BASE_URL` | Use `https://api.coingecko.com/api/v3` for the Demo API |
+| `COINGECKO_API_KEY` | Required server-side Demo key, sent as `x-cg-demo-api-key` |
+| `NEXT_PUBLIC_COINGECKO_WEBSOCKET_URL` | Browser-visible stream endpoint |
+| `NEXT_PUBLIC_COINGECKO_API_KEY` | Browser-visible parameter used by the current hook. Leave blank for private credentials. |
 
-## Configure Environment Variables
+**Security limitation.** The hook builds a URL with a Pro key parameter in the browser. Never put a private key there. With the stream fields blank, the detail view may report connection errors and live updates will be unavailable. Protecting a paid feed requires a server-side relay.
 
-Create a `.env.local` file in the root directory:
-
-```env
-COINGECKO_BASE_URL=https://api.coingecko.com/api/v3
-COINGECKO_API_KEY=YOUR_API_KEY  # Optional, if your CoinGecko plan requires authentication
-```
-
-## Run Development Server
-
-```bash
+```sh
 npm run dev
 ```
 
-Open:
+Open the local URL printed by Next.js. Start with the home page, then choose **All Coins** and follow a coin to its detail page.
 
-```text
-http://localhost:3000
+## Checks and troubleshooting
+
+```sh
+npm run lint
+npm run build
+npm start
 ```
 
----
+Run the production server only after a successful build. Check page navigation, historical candles and a conversion with a known input. Compare a displayed candle against the corresponding API timestamp and prices.
 
-# 🚀 Deployment
+- **Missing configuration** — The REST module throws during initialization if either server variable is absent.
+- **HTTP errors** — The fetcher reports the status and API message. Check key type and endpoint for authorization errors. Reduce request frequency after a rate limit.
+- **Missing trades** — Pool lookup can return an empty fallback. A coin may have REST data without an available trading pool.
 
-The project can be deployed using Vercel or another Next.js-compatible hosting provider.
+## Scope
 
----
-
-# 📌 Future Improvements
-
-* AI-based crypto price prediction
-* Portfolio management system
-* Watchlist functionality
-* Real-time notifications
-* Multi-exchange integration
-* Mobile application support
-
----
-
-# 👨‍💻 Developer
-
-Developed by Vishal Kakade as a cryptocurrency analytics and visualization project using modern web technologies.
+The market overview and historical views illustrate how server data feeds interactive charts. Search remains a placeholder. The next steps are a protected stream relay, explicit disconnected states and a verified public deployment.
